@@ -48,13 +48,16 @@ public static class ClassTools
     }
 
     [McpServerTool(ReadOnly = true, Idempotent = true, OpenWorld = false), Description(
-        "Get detailed information about any VisioForge SDK class, including its full list of properties, " +
-        "methods, events, constructors, base class, interfaces, and documentation. " +
+        "Get information about any VisioForge SDK class: constructors, events, properties and method " +
+        "signatures, one line each, plus base class, interfaces and documentation. Methods come " +
+        "100 per page; use get_method_signature for a method's full docs. " +
         "Works for both core SDK classes and media blocks.")]
     public static string GetClassInfo(
         ApiIndexService index,
         [Description("Class name (e.g., 'VideoCaptureCoreX', 'H264EncoderSettings', 'MP4SinkSettings'). Can be short name or fully qualified.")]
-        string className)
+        string className,
+        [Description("Page of the method list (optional, default 1). The answer names the page count.")]
+        int page = 1)
     {
         var cls = index.GetClassByName(className) ?? index.GetClassByFullName(className);
         if (cls == null)
@@ -70,7 +73,7 @@ public static class ClassTools
             return $"Class '{className}' not found. Use search_api to find classes by keyword.";
         }
 
-        return MediaBlockTools.FormatClassDetails(cls);
+        return MediaBlockTools.FormatClassDetails(cls, page);
     }
 
     [McpServerTool(ReadOnly = true, Idempotent = true, OpenWorld = false), Description(

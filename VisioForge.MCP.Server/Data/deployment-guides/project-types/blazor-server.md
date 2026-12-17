@@ -62,18 +62,18 @@ Blazor Server enables real-time video streaming to web browsers using SignalR. V
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="VisioForge.DotNet.MediaBlocks" Version="2026.11.21" />
+    <PackageReference Include="VisioForge.DotNet.MediaBlocks" Version="2026.12.15" />
   </ItemGroup>
 
   <!-- Windows-specific packages -->
   <ItemGroup Condition="$([MSBuild]::IsOsPlatform('Windows'))">
-    <PackageReference Include="VisioForge.CrossPlatform.Core.Windows.x64" Version="2026.11.16" />
-    <PackageReference Include="VisioForge.CrossPlatform.Libav.Windows.x64.UPX" Version="2026.11.16" />
+    <PackageReference Include="VisioForge.CrossPlatform.Core.Windows.x64" Version="2026.12.14" />
+    <PackageReference Include="VisioForge.CrossPlatform.Libav.Windows.x64.UPX" Version="2026.12.14" />
   </ItemGroup>
 
   <!-- macOS-specific packages -->
   <ItemGroup Condition="$(TargetFramework.Contains('-macos'))">
-    <PackageReference Include="VisioForge.CrossPlatform.Core.macOS" Version="2026.11.13" />
+    <PackageReference Include="VisioForge.CrossPlatform.Core.macOS" Version="2026.12.14" />
   </ItemGroup>
 
   <!-- Linux uses system GStreamer -->
@@ -91,6 +91,11 @@ Blazor Server enables real-time video streaming to web browsers using SignalR. V
   </Target>
 </Project>
 ```
+
+> **Target a `-windows` framework on Windows.** Set `TargetFramework` to `net10.0-windows`
+> (or a versioned form such as `net10.0-windows10.0.19041.0`). With a bare `net10.0` the
+> Windows redist packages are not used, and `VisioForgeX.InitSDK()` fails with
+> `DllNotFoundException` for `libgstreamer-1.0.so.0`.
 
 ## Razor Component Example
 

@@ -56,13 +56,13 @@ Add the required VisioForge packages to your `.csproj` file:
 ```xml
 <ItemGroup>
   <!-- Core SDK (choose one based on your needs) -->
-  <PackageReference Include="VisioForge.DotNet.MediaBlocks" Version="2026.11.21" />
+  <PackageReference Include="VisioForge.DotNet.MediaBlocks" Version="2026.12.15" />
 
   <!-- Windows platform binaries -->
-  <PackageReference Include="VisioForge.CrossPlatform.Core.Windows.x64" Version="2026.11.16" />
+  <PackageReference Include="VisioForge.CrossPlatform.Core.Windows.x64" Version="2026.12.14" />
 
   <!-- FFmpeg/Libav codecs (compressed version) -->
-  <PackageReference Include="VisioForge.CrossPlatform.Libav.Windows.x64.UPX" Version="2026.11.16" />
+  <PackageReference Include="VisioForge.CrossPlatform.Libav.Windows.x64.UPX" Version="2026.12.14" />
 </ItemGroup>
 ```
 
@@ -79,6 +79,11 @@ Ensure your project targets x64 architecture:
   <!-- <UseWindowsForms>true</UseWindowsForms> --> <!-- For WinForms apps -->
 </PropertyGroup>
 ```
+
+> **Target a `-windows` framework on Windows.** Set `TargetFramework` to `net10.0-windows`
+> (or a versioned form such as `net10.0-windows10.0.19041.0`). With a bare `net10.0` the
+> Windows redist packages are not used, and `VisioForgeX.InitSDK()` fails with
+> `DllNotFoundException` for `libgstreamer-1.0.so.0`.
 
 ### Step 4: Build and Run
 
@@ -102,19 +107,19 @@ Choose the SDK package based on your use case:
 
 | Package | Version | Use Case |
 |---------|---------|----------|
-| `VisioForge.DotNet.MediaBlocks` | 2026.11.6 | Modern pipeline-based processing |
-| `VisioForge.DotNet.VideoCapture` | 2026.11.6 | Video capture and encoding |
-| `VisioForge.DotNet.MediaPlayer` | 2026.11.6 | Media playback |
-| `VisioForge.DotNet.VideoEdit` | 2026.11.6 | Video editing and conversion |
+| `VisioForge.DotNet.MediaBlocks` | 2026.12.15 | Modern pipeline-based processing |
+| `VisioForge.DotNet.VideoCapture` | 2026.12.15 | Video capture and encoding |
+| `VisioForge.DotNet.MediaPlayer` | 2026.12.15 | Media playback |
+| `VisioForge.DotNet.VideoEdit` | 2026.12.15 | Video editing and conversion |
 
 ### Required Platform Packages
 
 ```xml
 <!-- Required for Windows x64 -->
-<PackageReference Include="VisioForge.CrossPlatform.Core.Windows.x64" Version="2026.11.16" />
+<PackageReference Include="VisioForge.CrossPlatform.Core.Windows.x64" Version="2026.12.14" />
 
 <!-- FFmpeg/Libav codecs (compressed) -->
-<PackageReference Include="VisioForge.CrossPlatform.Libav.Windows.x64.UPX" Version="2026.11.16" />
+<PackageReference Include="VisioForge.CrossPlatform.Libav.Windows.x64.UPX" Version="2026.12.14" />
 ```
 
 ### Optional Packages
@@ -123,15 +128,15 @@ Choose the SDK package based on your use case:
 <!-- Optional Packages -->
 <ItemGroup>
   <!-- Computer Vision (OpenCV) -->
-  <PackageReference Include="VisioForge.CrossPlatform.OpenCV.Windows.x64" Version="2026.11.16" />
+  <PackageReference Include="VisioForge.CrossPlatform.OpenCV.Windows.x64" Version="2026.12.14" />
 
   <!-- AWS S3 Integration -->
-  <PackageReference Include="VisioForge.CrossPlatform.AWS.Windows.x64" Version="2026.11.16" />
+  <PackageReference Include="VisioForge.CrossPlatform.AWS.Windows.x64" Version="2026.12.14" />
 
   <!-- Industrial Camera Support -->
-  <PackageReference Include="VisioForge.CrossPlatform.Basler.Windows.x64" Version="2026.11.16" />
-  <PackageReference Include="VisioForge.CrossPlatform.Spinnaker.Windows.x64" Version="2026.11.16" />
-  <PackageReference Include="VisioForge.CrossPlatform.AlliedVision.Windows.x64" Version="2026.11.16" />
+  <PackageReference Include="VisioForge.CrossPlatform.Basler.Windows.x64" Version="2026.12.14" />
+  <PackageReference Include="VisioForge.CrossPlatform.Spinnaker.Windows.x64" Version="2026.12.14" />
+  <PackageReference Include="VisioForge.CrossPlatform.AlliedVision.Windows.x64" Version="2026.12.14" />
 </ItemGroup>
 ```
 

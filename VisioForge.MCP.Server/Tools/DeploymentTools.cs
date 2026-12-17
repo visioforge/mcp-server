@@ -109,7 +109,13 @@ public static class DeploymentTools
             "playback or editing app.")]
         string sdkType,
         [Description("Include optional packages? (e.g., OpenCV, AWS, specialized camera support)")]
-        bool includeOptional = false)
+        bool includeOptional = false,
+        [Description(
+            "Engine (optional). X (default): VideoCaptureCoreX, MediaPlayerCoreX, VideoEditCoreX and "
+            + "Media Blocks, on the CrossPlatform.* redists. Classic: the Windows-only VideoCaptureCore, "
+            + "MediaPlayerCore and VideoEditCore, which need the VisioForge.DotNet.Core.Redist.* packages "
+            + "instead; an app built on the X redists alone fails at runtime with a classic engine.")]
+        string engine = "X")
     {
         // sdkType lands verbatim in "VisioForge.DotNet.{sdkType}". An agent reading the
         // prose in ServerInstructions can easily pass "Video Capture" or "VideoCaptureX",
@@ -154,9 +160,32 @@ public static class DeploymentTools
 
         projectType = matchedProjectType;
 
+        var classic = string.Equals(engine, "Classic", StringComparison.OrdinalIgnoreCase);
+        if (!classic && !string.Equals(engine, "X", StringComparison.OrdinalIgnoreCase))
+        {
+            return $"Unknown engine \"{engine}\". Use X (VideoCaptureCoreX, MediaPlayerCoreX, VideoEditCoreX, "
+                 + "Media Blocks) or Classic (VideoCaptureCore, MediaPlayerCore, VideoEditCore).";
+        }
+
+        if (classic)
+        {
+            if (platform != "Windows" || sdkType == "MediaBlocks")
+            {
+                return "The Classic engines (VideoCaptureCore, MediaPlayerCore, VideoEditCore) run only on "
+                     + "Windows and exist only for VideoCapture, MediaPlayer and VideoEdit. "
+                     + $"For {platform} / {sdkType} use engine X.";
+            }
+
+            return ClassicSnippet(index, projectType, sdkType, includeOptional);
+        }
+
         var sb = new StringBuilder();
         sb.AppendLine($"<!-- VisioForge SDK NuGet Packages -->");
         sb.AppendLine($"<!-- Platform: {platform}, Project Type: {projectType}, SDK: {sdkType} -->\n");
+        if (platform == "Windows")
+        {
+            sb.AppendLine(WindowsTfmWarning);
+        }
 
         // Core SDK package
         sb.AppendLine($"<ItemGroup>");
@@ -255,6 +284,53 @@ public static class DeploymentTools
             {
                 sb.AppendLine($"\n<!-- No optional packages are published for {platform}. -->");
             }
+        }
+
+        return sb.ToString();
+    }
+
+    // #8: with a bare net10.0 the Windows redists are not used and InitSDK fails with
+    // DllNotFoundException for libgstreamer-1.0.so.0. No "--" inside: it ends an XML comment.
+    private const string WindowsTfmWarning =
+        "<!-- Target a -windows TFM, e.g. <TargetFramework>net10.0-windows</TargetFramework>. "
+        + "With a bare net10.0 the Windows redists are not used and VisioForgeX.InitSDK() fails "
+        + "with DllNotFoundException for libgstreamer-1.0.so.0. -->\n";
+
+    private static string ClassicSnippet(ApiIndexService index, string projectType, string sdkType, bool includeOptional)
+    {
+        var version = NugetPins.ToNuGetVersion(index.SdkVersion);
+        var redists = sdkType switch
+        {
+            "VideoCapture" => new[] { "VideoCapture", "MP4" },
+            "MediaPlayer" => new[] { "MediaPlayer", "FFMPEG" },
+            _ => new[] { "VideoEdit", "FFMPEG", "MP4" },
+        };
+
+        var sb = new StringBuilder();
+        sb.AppendLine("<!-- VisioForge SDK NuGet Packages, classic engine (Windows only) -->");
+        sb.AppendLine($"<!-- Platform: Windows, Project Type: {projectType}, SDK: {sdkType}, Engine: Classic -->\n");
+        sb.AppendLine("<!-- Target a -windows TFM, e.g. <TargetFramework>net10.0-windows</TargetFramework>, or net472. "
+            + "The classic engines do not use the CrossPlatform.* packages. -->\n");
+        sb.AppendLine("<ItemGroup>");
+        sb.AppendLine($"  <PackageReference Include=\"VisioForge.DotNet.{sdkType}\" Version=\"{version}\" />");
+        sb.AppendLine("  <!-- x64 redists. An x86 app takes the .x86 twins of these packages; an AnyCPU app needs both. -->");
+        foreach (var redist in redists)
+        {
+            sb.AppendLine($"  <PackageReference Include=\"VisioForge.DotNet.Core.Redist.{redist}.x64\" Version=\"{version}\" />");
+        }
+
+        sb.AppendLine("</ItemGroup>");
+
+        if (includeOptional)
+        {
+            sb.AppendLine("\n<!-- Optional packages. Uncomment the lines you need. -->");
+            sb.AppendLine("<ItemGroup>");
+            foreach (var optional in new[] { "FFMPEG", "VLC", "VirtualCamera" }.Except(redists))
+            {
+                sb.AppendLine($"  <!-- <PackageReference Include=\"VisioForge.DotNet.Core.Redist.{optional}.x64\" Version=\"{version}\" /> -->");
+            }
+
+            sb.AppendLine("</ItemGroup>");
         }
 
         return sb.ToString();

@@ -95,7 +95,7 @@ public static class MediaBlockTools
         return FormatClassDetails(cls);
     }
 
-    internal static string FormatClassDetails(ClassInfo cls)
+    internal static string FormatClassDetails(ClassInfo cls, int page = 1)
     {
         var sb = new StringBuilder();
 
@@ -139,6 +139,14 @@ public static class MediaBlockTools
             sb.AppendLine();
         }
 
+        // #9: events come right after the constructors and every member takes one line,
+        // so the handlers an app needs (OnError, OnStop) are never past a client's cut.
+        // Methods are paged; get_method_signature has the full docs of each one.
+        var methods = cls.Methods.OrderBy(m => m.Name).ToList();
+        var pages = Math.Max(1, (methods.Count + MethodsPerPage - 1) / MethodsPerPage);
+        if (page < 1 || page > pages)
+            return $"Page {page} is out of range: {cls.Name} has {pages} page(s) of methods.";
+
         // Constructors
         if (cls.Constructors.Count > 0)
         {
@@ -146,48 +154,7 @@ public static class MediaBlockTools
             foreach (var ctor in cls.Constructors)
             {
                 var paramStr = string.Join(", ", ctor.Parameters.Select(p => $"{p.Type} {p.Name}"));
-                sb.AppendLine($"- `{cls.Name}({paramStr})`");
-                if (!string.IsNullOrEmpty(ctor.Summary))
-                    sb.AppendLine($"  {ctor.Summary}");
-                foreach (var param in ctor.Parameters)
-                {
-                    if (!string.IsNullOrEmpty(param.Summary))
-                        sb.AppendLine($"  - `{param.Name}`: {param.Summary}");
-                }
-            }
-            sb.AppendLine();
-        }
-
-        // Properties
-        if (cls.Properties.Count > 0)
-        {
-            sb.AppendLine("## Properties");
-            foreach (var prop in cls.Properties.OrderBy(p => p.Name))
-            {
-                var typePart = !string.IsNullOrEmpty(prop.Type) ? $" : `{prop.Type}`" : "";
-                sb.AppendLine($"- **{prop.Name}**{typePart}");
-                if (!string.IsNullOrEmpty(prop.Summary))
-                    sb.AppendLine($"  {prop.Summary}");
-            }
-            sb.AppendLine();
-        }
-
-        // Methods
-        if (cls.Methods.Count > 0)
-        {
-            sb.AppendLine("## Methods");
-            foreach (var method in cls.Methods.OrderBy(m => m.Name))
-            {
-                var paramStr = string.Join(", ", method.Parameters.Select(p =>
-                    !string.IsNullOrEmpty(p.Type) ? $"{p.Type} {p.Name}" : p.Name));
-                var returnPart = !string.IsNullOrEmpty(method.ReturnType) ? $"{method.ReturnType} " : "";
-                var staticPart = method.IsStatic ? "static " : "";
-                var asyncPart = method.IsAsync ? "async " : "";
-                sb.AppendLine($"- `{staticPart}{asyncPart}{returnPart}{method.Name}({paramStr})`");
-                if (!string.IsNullOrEmpty(method.Summary))
-                    sb.AppendLine($"  {method.Summary}");
-                if (!string.IsNullOrEmpty(method.Returns))
-                    sb.AppendLine($"  Returns: {method.Returns}");
+                sb.AppendLine($"- `{cls.Name}({paramStr})`{Brief(ctor.Summary)}");
             }
             sb.AppendLine();
         }
@@ -199,13 +166,55 @@ public static class MediaBlockTools
             foreach (var evt in cls.Events.OrderBy(e => e.Name))
             {
                 var typePart = !string.IsNullOrEmpty(evt.DelegateType) ? $" : `{evt.DelegateType}`" : "";
-                sb.AppendLine($"- **{evt.Name}**{typePart}");
-                if (!string.IsNullOrEmpty(evt.Summary))
-                    sb.AppendLine($"  {evt.Summary}");
+                sb.AppendLine($"- **{evt.Name}**{typePart}{Brief(evt.Summary)}");
             }
             sb.AppendLine();
         }
 
+        // Properties
+        if (cls.Properties.Count > 0)
+        {
+            sb.AppendLine("## Properties");
+            foreach (var prop in cls.Properties.OrderBy(p => p.Name))
+            {
+                var typePart = !string.IsNullOrEmpty(prop.Type) ? $" : `{prop.Type}`" : "";
+                sb.AppendLine($"- **{prop.Name}**{typePart}{Brief(prop.Summary)}");
+            }
+            sb.AppendLine();
+        }
+
+        // Methods
+        if (methods.Count > 0)
+        {
+            sb.AppendLine(pages > 1 ? $"## Methods (page {page} of {pages})" : "## Methods");
+            foreach (var method in methods.Skip((page - 1) * MethodsPerPage).Take(MethodsPerPage))
+            {
+                var paramStr = string.Join(", ", method.Parameters.Select(p =>
+                    !string.IsNullOrEmpty(p.Type) ? $"{p.Type} {p.Name}" : p.Name));
+                var returnPart = !string.IsNullOrEmpty(method.ReturnType) ? $"{method.ReturnType} " : "";
+                var staticPart = method.IsStatic ? "static " : "";
+                var asyncPart = method.IsAsync ? "async " : "";
+                sb.AppendLine($"- `{staticPart}{asyncPart}{returnPart}{method.Name}({paramStr})`");
+            }
+            sb.AppendLine();
+            var next = page < pages ? $" Pass page={page + 1} for the next ones." : "";
+            sb.AppendLine(pages > 1
+                ? $"*Methods page {page} of {pages} ({methods.Count} methods).{next} get_method_signature gives a method's full docs.*"
+                : "*get_method_signature gives a method's full docs.*");
+        }
+
         return sb.ToString();
+    }
+
+    private const int MethodsPerPage = 100;
+
+    // The first sentence of a summary, as " — text", or nothing.
+    private static string Brief(string? summary)
+    {
+        if (string.IsNullOrWhiteSpace(summary))
+            return "";
+        var text = summary.Trim().ReplaceLineEndings(" ");
+        var dot = text.IndexOf(". ", StringComparison.Ordinal);
+        return " — " + (dot > 0 ? text[..(dot + 1)] : text);
     }
 }

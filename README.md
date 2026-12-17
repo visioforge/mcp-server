@@ -56,7 +56,7 @@ Drop `.mcp.json` at your repo root:
 | `list_media_blocks` | Browse media blocks by category (Sources, Sinks, Encoders, etc.) |
 | `get_media_block_info` | Full details for a specific block (props, methods, events, pads) |
 | `list_sdk_classes` | Core SDK entry-point classes |
-| `get_class_info` | Full API surface for any class |
+| `get_class_info` | API surface for any class: events first, methods 100 per page |
 | `search_api` | Full-text search across all API names and documentation |
 | `get_enum_values` | Enum values with descriptions |
 | `get_code_example` | Working code snippets for common scenarios |
@@ -65,7 +65,7 @@ Drop `.mcp.json` at your repo root:
 | `get_method_signature` | Detailed method signature and docs |
 | `list_deployment_guides` | List deployment guides filtered by platform / project type / SDK / tag |
 | `get_deployment_guide` | Full deployment guide content for a given guide ID |
-| `get_nuget_packages_snippet` | `<ItemGroup>` snippet with the right VisioForge NuGet packages for a scenario |
+| `get_nuget_packages_snippet` | `<ItemGroup>` snippet with the right VisioForge NuGet packages for a scenario; `engine: Classic` for VideoCaptureCore, MediaPlayerCore and VideoEditCore |
 | `get_platform_specific_config` | Platform-specific MSBuild targets / Info.plist / manifest snippets |
 
 ## Architecture
