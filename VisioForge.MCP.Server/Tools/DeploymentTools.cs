@@ -169,14 +169,11 @@ public static class DeploymentTools
 
         if (classic)
         {
-            // Windows desktop only: the classic engines have views for WPF and WinForms and
-            // no MAUI, Avalonia, Uno, WinUI or Blazor one.
-            if (platform != "Windows" || sdkType == "MediaBlocks"
-                || projectType is not ("WPF" or "WinForms" or "Console"))
+            if (platform != "Windows" || sdkType == "MediaBlocks")
             {
                 return "The Classic engines (VideoCaptureCore, MediaPlayerCore, VideoEditCore) run only on "
-                     + "Windows, in WPF, WinForms or Console projects, and exist only for VideoCapture, "
-                     + $"MediaPlayer and VideoEdit. For {platform} / {projectType} / {sdkType} use engine X.";
+                     + "Windows and exist only for VideoCapture, MediaPlayer and VideoEdit. "
+                     + $"For {platform} / {sdkType} use engine X.";
             }
 
             return ClassicSnippet(index, projectType, sdkType, includeOptional);
@@ -314,8 +311,23 @@ public static class DeploymentTools
         sb.AppendLine($"<!-- Platform: Windows, Project Type: {projectType}, SDK: {sdkType}, Engine: Classic -->\n");
         sb.AppendLine("<!-- Target a -windows TFM, e.g. <TargetFramework>net10.0-windows</TargetFramework>, or net472. "
             + "The classic engines do not use the CrossPlatform.* packages. -->\n");
+        if (projectType is not ("WPF" or "WinForms" or "Console"))
+        {
+            sb.AppendLine($"<!-- The classic engines have a video view only for WPF and WinForms; in {projectType} "
+                + "use them without one (e.g. new VideoCaptureCore(true)). -->\n");
+        }
+
+        // A multi-target project restores every ItemGroup for every target, so the
+        // DirectShow redists go under the -windows condition the X path uses.
+        var multiTarget = projectType is "MAUI" or "Avalonia" or "Uno";
         sb.AppendLine("<ItemGroup>");
         sb.AppendLine($"  <PackageReference Include=\"VisioForge.DotNet.{sdkType}\" Version=\"{version}\" />");
+        if (multiTarget)
+        {
+            sb.AppendLine("</ItemGroup>\n");
+            sb.AppendLine("<ItemGroup Condition=\"$(TargetFramework.Contains('-windows'))\">");
+        }
+
         sb.AppendLine("  <!-- x64 redists. An x86 app takes the .x86 twins of these packages; an AnyCPU app needs both. -->");
         foreach (var redist in redists)
         {
@@ -327,7 +339,7 @@ public static class DeploymentTools
         if (includeOptional)
         {
             sb.AppendLine("\n<!-- Optional packages. Uncomment the lines you need. -->");
-            sb.AppendLine("<ItemGroup>");
+            sb.AppendLine(multiTarget ? "<ItemGroup Condition=\"$(TargetFramework.Contains('-windows'))\">" : "<ItemGroup>");
             foreach (var optional in new[] { "FFMPEG", "VLC", "VirtualCamera" }.Except(redists))
             {
                 sb.AppendLine($"  <!-- <PackageReference Include=\"VisioForge.DotNet.Core.Redist.{optional}.x64\" Version=\"{version}\" /> -->");

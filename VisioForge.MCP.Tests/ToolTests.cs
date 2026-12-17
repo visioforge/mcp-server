@@ -569,16 +569,25 @@ public class ToolTests
     public void GetNuGetPackagesSnippet_ClassicEngineGuards()
     {
         var index = CreateTestIndex();
-        foreach (var (platform, project, sdk) in new[]
+        foreach (var (platform, sdk) in new[] { ("Linux", "VideoCapture"), ("macOS", "MediaPlayer"), ("Windows", "MediaBlocks") })
         {
-            ("Linux", "Console", "VideoCapture"), ("macOS", "Console", "MediaPlayer"), ("Windows", "Console", "MediaBlocks"),
-            ("Windows", "MAUI", "VideoCapture"), ("Windows", "Avalonia", "VideoCapture"), ("Windows", "WinUI", "VideoEdit"),
-        })
-        {
-            var result = DeploymentTools.GetNuGetPackagesSnippet(index, platform, project, sdk, engine: "Classic");
+            var result = DeploymentTools.GetNuGetPackagesSnippet(index, platform, "Console", sdk, engine: "Classic");
             Assert.Contains("use engine X", result);
             Assert.DoesNotContain("PackageReference", result);
         }
+
+        // The engines run without a view, so any Windows project type gets the redists; a
+        // multi-target one gets them only for its -windows target.
+        var blazor = DeploymentTools.GetNuGetPackagesSnippet(index, "Windows", "Blazor", "VideoCapture", engine: "Classic");
+        Assert.Contains("Redist.VideoCapture.x64", blazor);
+        Assert.Contains("without one", blazor);
+        Assert.DoesNotContain("TargetFramework.Contains('-windows')", blazor);
+        var maui = DeploymentTools.GetNuGetPackagesSnippet(index, "Windows", "MAUI", "VideoCapture", includeOptional: true, engine: "Classic");
+        var doc = new System.Xml.XmlDocument();
+        doc.LoadXml("<Project>" + maui + "</Project>");
+        var redist = doc.SelectSingleNode("//PackageReference[@Include='VisioForge.DotNet.Core.Redist.VideoCapture.x64']")!;
+        Assert.Equal("$(TargetFramework.Contains('-windows'))", redist.ParentNode!.Attributes!["Condition"]!.Value);
+        Assert.Null(doc.SelectSingleNode("//PackageReference[@Include='VisioForge.DotNet.VideoCapture']")!.ParentNode!.Attributes!["Condition"]);
 
         var unknown = DeploymentTools.GetNuGetPackagesSnippet(index, "Windows", "WPF", "VideoCapture", engine: "DirectShow");
         Assert.Contains("Unknown engine", unknown);
