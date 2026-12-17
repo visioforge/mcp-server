@@ -569,9 +569,13 @@ public class ToolTests
     public void GetNuGetPackagesSnippet_ClassicEngineGuards()
     {
         var index = CreateTestIndex();
-        foreach (var (platform, sdk) in new[] { ("Linux", "VideoCapture"), ("macOS", "MediaPlayer"), ("Windows", "MediaBlocks") })
+        foreach (var (platform, project, sdk) in new[]
         {
-            var result = DeploymentTools.GetNuGetPackagesSnippet(index, platform, "Console", sdk, engine: "Classic");
+            ("Linux", "Console", "VideoCapture"), ("macOS", "Console", "MediaPlayer"), ("Windows", "Console", "MediaBlocks"),
+            ("Windows", "MAUI", "VideoCapture"), ("Windows", "Avalonia", "VideoCapture"), ("Windows", "WinUI", "VideoEdit"),
+        })
+        {
+            var result = DeploymentTools.GetNuGetPackagesSnippet(index, platform, project, sdk, engine: "Classic");
             Assert.Contains("use engine X", result);
             Assert.DoesNotContain("PackageReference", result);
         }
@@ -605,5 +609,13 @@ public class ToolTests
         Assert.DoesNotContain("page=3", page2);
 
         Assert.Contains("out of range", ClassTools.GetClassInfo(index, "VideoCaptureCoreX", page: 3));
+
+        // get_media_block_info shares the format, so its "page=2" hint has to work there too.
+        var block = index.GetClassByName("RTSPSourceBlock")!;
+        for (var i = 0; i < 150; i++)
+            block.Methods.Add(new MethodInfo { Name = $"B{i:D3}", ReturnType = "void" });
+        var blockPage2 = MediaBlockTools.GetMediaBlockInfo(index, "RTSPSourceBlock", page: 2);
+        Assert.Contains("page 2 of 2", blockPage2);
+        Assert.Contains("B149", blockPage2);
     }
 }

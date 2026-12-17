@@ -169,11 +169,14 @@ public static class DeploymentTools
 
         if (classic)
         {
-            if (platform != "Windows" || sdkType == "MediaBlocks")
+            // Windows desktop only: the classic engines have views for WPF and WinForms and
+            // no MAUI, Avalonia, Uno, WinUI or Blazor one.
+            if (platform != "Windows" || sdkType == "MediaBlocks"
+                || projectType is not ("WPF" or "WinForms" or "Console"))
             {
                 return "The Classic engines (VideoCaptureCore, MediaPlayerCore, VideoEditCore) run only on "
-                     + "Windows and exist only for VideoCapture, MediaPlayer and VideoEdit. "
-                     + $"For {platform} / {sdkType} use engine X.";
+                     + "Windows, in WPF, WinForms or Console projects, and exist only for VideoCapture, "
+                     + $"MediaPlayer and VideoEdit. For {platform} / {projectType} / {sdkType} use engine X.";
             }
 
             return ClassicSnippet(index, projectType, sdkType, includeOptional);

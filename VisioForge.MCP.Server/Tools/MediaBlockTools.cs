@@ -78,7 +78,9 @@ public static class MediaBlockTools
     public static string GetMediaBlockInfo(
         ApiIndexService index,
         [Description("Name of the media block (e.g., 'H264EncoderBlock', 'RTSPSourceBlock', 'MP4SinkBlock'). Can be the short name or full qualified name.")]
-        string blockName)
+        string blockName,
+        [Description("Page of the method list (optional, default 1). The answer names the page count.")]
+        int page = 1)
     {
         var cls = index.GetClassByName(blockName) ?? index.GetClassByFullName(blockName);
         if (cls == null)
@@ -92,7 +94,7 @@ public static class MediaBlockTools
             return $"Media block '{blockName}' not found. Use list_media_blocks to see available blocks, or search_api to find blocks by keyword.";
         }
 
-        return FormatClassDetails(cls);
+        return FormatClassDetails(cls, page);
     }
 
     internal static string FormatClassDetails(ClassInfo cls, int page = 1)
