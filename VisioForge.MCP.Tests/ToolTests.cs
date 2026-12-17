@@ -581,10 +581,12 @@ public class ToolTests
         var blazor = DeploymentTools.GetNuGetPackagesSnippet(index, "Windows", "Blazor", "VideoCapture", engine: "Classic");
         Assert.Contains("Redist.VideoCapture.x64", blazor);
         Assert.Contains("without one", blazor);
+        Assert.Contains("never Blazor WebAssembly", blazor);
         Assert.DoesNotContain("TargetFramework.Contains('-windows')", blazor);
         var maui = DeploymentTools.GetNuGetPackagesSnippet(index, "Windows", "MAUI", "VideoCapture", includeOptional: true, engine: "Classic");
         var doc = new System.Xml.XmlDocument();
         doc.LoadXml("<Project>" + maui + "</Project>");
+        Assert.Contains("#if WINDOWS", maui);
         var redist = doc.SelectSingleNode("//PackageReference[@Include='VisioForge.DotNet.Core.Redist.VideoCapture.x64']")!;
         Assert.Equal("$(TargetFramework.Contains('-windows'))", redist.ParentNode!.Attributes!["Condition"]!.Value);
         Assert.Null(doc.SelectSingleNode("//PackageReference[@Include='VisioForge.DotNet.VideoCapture']")!.ParentNode!.Attributes!["Condition"]);

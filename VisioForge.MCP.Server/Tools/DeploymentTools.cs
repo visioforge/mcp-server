@@ -313,8 +313,11 @@ public static class DeploymentTools
             + "The classic engines do not use the CrossPlatform.* packages. -->\n");
         if (projectType is not ("WPF" or "WinForms" or "Console"))
         {
+            // VisioForge.Core compiles the classic engines only into its -windows build.
             sb.AppendLine($"<!-- The classic engines have a video view only for WPF and WinForms; in {projectType} "
-                + "use them without one (e.g. new VideoCaptureCore(true)). -->\n");
+                + "use them without one (e.g. new VideoCaptureCore(true)). They exist only in the -windows build: "
+                + "the code must target net10.0-windows and run on Windows (Blazor Server on a Windows host, "
+                + "never Blazor WebAssembly), and in a multi-target project it goes under #if WINDOWS. -->\n");
         }
 
         // A multi-target project restores every ItemGroup for every target, so the
