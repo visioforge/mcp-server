@@ -16,7 +16,7 @@ namespace VisioForge.MCP.Server;
 /// The managed wrapper version is NOT here — it comes from ApiIndexService.SdkVersion,
 /// which the index builder derives from VisioForge.Core.csproj.
 ///
-/// Last verified against api.nuget.org: 2026-11-06. DeploymentGuideTests keeps these
+/// Last verified against api.nuget.org: 2026-12-17. DeploymentGuideTests keeps these
 /// constants equal to _SOURCE/VisioForge.PackageVersions.props, so a release that moves
 /// the catalog fails the build here instead of shipping stale versions.
 /// </remarks>
@@ -30,22 +30,22 @@ internal static class NugetPins
     /// constant rather than a silent ride on this one, which would emit a version
     /// that does not exist and fail restore with NU1102.
     /// </summary>
-    public const string Windows = "2026.11.16";
+    public const string Windows = "2026.12.14";
 
     /// <summary>VisioForge.CrossPlatform.Core.Linux.x64.</summary>
     public const string Linux = "2026.10.26";
 
     /// <summary>VisioForge.CrossPlatform.Core.Android.</summary>
-    public const string Android = "2026.11.5";
+    public const string Android = "2026.12.14";
 
     /// <summary>VisioForge.CrossPlatform.Core.iOS.</summary>
-    public const string IOS = "2026.11.5";
+    public const string IOS = "2026.12.14";
 
     /// <summary>VisioForge.CrossPlatform.Core.macOS, which Mac Catalyst apps reference as well.</summary>
-    public const string Apple = "2026.11.13";
+    public const string Apple = "2026.12.14";
 
     /// <summary>VisioForge.CrossPlatform.OpenCV.Windows.x64.</summary>
-    public const string OpenCV = "2026.11.16";
+    public const string OpenCV = "2026.12.14";
 
     /// <summary>
     /// The Android Java bindings project the demos reference. X10 is what the demo

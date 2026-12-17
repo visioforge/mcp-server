@@ -64,29 +64,29 @@ summary: Deploy VisioForge SDK with .NET MAUI for cross-platform mobile and desk
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
-    <PackageReference Include="VisioForge.DotNet.MediaBlocks" Version="2026.11.21" />
+    <PackageReference Include="VisioForge.DotNet.MediaBlocks" Version="2026.12.15" />
   </ItemGroup>
 
   <!-- Windows-specific packages -->
   <ItemGroup Condition="$(TargetFramework.Contains('-windows'))">
-    <PackageReference Include="VisioForge.CrossPlatform.Core.Windows.x64" Version="2026.11.16" />
-    <PackageReference Include="VisioForge.CrossPlatform.Libav.Windows.x64.UPX" Version="2026.11.16" />
+    <PackageReference Include="VisioForge.CrossPlatform.Core.Windows.x64" Version="2026.12.14" />
+    <PackageReference Include="VisioForge.CrossPlatform.Libav.Windows.x64.UPX" Version="2026.12.14" />
   </ItemGroup>
 
   <!-- Android-specific packages -->
   <ItemGroup Condition="$(TargetFramework.Contains('-android'))">
-    <PackageReference Include="VisioForge.CrossPlatform.Core.Android" Version="2026.11.5" />
+    <PackageReference Include="VisioForge.CrossPlatform.Core.Android" Version="2026.12.14" />
     <ProjectReference Include="..\AndroidDependency\VisioForge.Core.Android.X10.csproj" />
   </ItemGroup>
 
   <!-- iOS-specific packages -->
   <ItemGroup Condition="$(TargetFramework.Contains('-ios'))">
-    <PackageReference Include="VisioForge.CrossPlatform.Core.iOS" Version="2026.11.5" />
+    <PackageReference Include="VisioForge.CrossPlatform.Core.iOS" Version="2026.12.14" />
   </ItemGroup>
 
   <!-- Mac Catalyst-specific packages -->
   <ItemGroup Condition="$(TargetFramework.Contains('-maccatalyst'))">
-    <PackageReference Include="VisioForge.CrossPlatform.Core.macOS" Version="2026.11.13" />
+    <PackageReference Include="VisioForge.CrossPlatform.Core.macOS" Version="2026.12.14" />
   </ItemGroup>
 </Project>
 ```

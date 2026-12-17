@@ -72,32 +72,32 @@ This guide covers the **multi-target approach**.
 
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.0.5" />
-    <PackageReference Include="VisioForge.DotNet.MediaBlocks" Version="2026.11.21" />
-    <PackageReference Include="VisioForge.DotNet.Core.UI.Avalonia" Version="2026.11.21" />
+    <PackageReference Include="VisioForge.DotNet.MediaBlocks" Version="2026.12.15" />
+    <PackageReference Include="VisioForge.DotNet.Core.UI.Avalonia" Version="2026.12.15" />
   </ItemGroup>
 
   <!-- Windows-specific -->
   <ItemGroup Condition="$(TargetFramework.Contains('-windows'))">
-    <PackageReference Include="VisioForge.CrossPlatform.Core.Windows.x64" Version="2026.11.16" />
-    <PackageReference Include="VisioForge.CrossPlatform.Libav.Windows.x64.UPX" Version="2026.11.16" />
+    <PackageReference Include="VisioForge.CrossPlatform.Core.Windows.x64" Version="2026.12.14" />
+    <PackageReference Include="VisioForge.CrossPlatform.Libav.Windows.x64.UPX" Version="2026.12.14" />
   </ItemGroup>
 
   <!-- macOS-specific -->
   <ItemGroup Condition="$(TargetFramework.Contains('-macos'))">
-    <PackageReference Include="VisioForge.CrossPlatform.Core.macOS" Version="2026.11.13" />
+    <PackageReference Include="VisioForge.CrossPlatform.Core.macOS" Version="2026.12.14" />
   </ItemGroup>
 
   <!-- Android-specific -->
   <ItemGroup Condition="$(TargetFramework.Contains('-android'))">
     <PackageReference Include="Avalonia.Android" Version="12.0.5" />
-    <PackageReference Include="VisioForge.CrossPlatform.Core.Android" Version="2026.11.5" />
+    <PackageReference Include="VisioForge.CrossPlatform.Core.Android" Version="2026.12.14" />
     <ProjectReference Include="..\AndroidDependency\VisioForge.Core.Android.X10.csproj" />
   </ItemGroup>
 
   <!-- iOS-specific -->
   <ItemGroup Condition="$(TargetFramework.Contains('-ios'))">
     <PackageReference Include="Avalonia.iOS" Version="12.0.5" />
-    <PackageReference Include="VisioForge.CrossPlatform.Core.iOS" Version="2026.11.5" />
+    <PackageReference Include="VisioForge.CrossPlatform.Core.iOS" Version="2026.12.14" />
   </ItemGroup>
 </Project>
 ```
@@ -117,6 +117,11 @@ For desktop-only apps (simpler):
   <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
 </PropertyGroup>
 ```
+
+> **Target a `-windows` framework on Windows.** Set `TargetFramework` to `net10.0-windows`
+> (or a versioned form such as `net10.0-windows10.0.19041.0`). With a bare `net10.0` the
+> Windows redist packages are not used, and `VisioForgeX.InitSDK()` fails with
+> `DllNotFoundException` for `libgstreamer-1.0.so.0`.
 
 ## XAML Integration
 

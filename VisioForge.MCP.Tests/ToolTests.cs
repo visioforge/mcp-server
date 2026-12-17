@@ -517,4 +517,116 @@ public class ToolTests
 
         Assert.Contains("OpenCV", snippet);
     }
+
+    [Fact]
+    public void GetNuGetPackagesSnippet_WindowsSnippetsWarnAboutTheWindowsTfm()
+    {
+        // #8: with a bare net10.0 the Windows redists are not used and InitSDK fails with
+        // DllNotFoundException for libgstreamer-1.0.so.0.
+        var index = CreateTestIndex();
+        foreach (var engine in new[] { "X", "Classic" })
+        {
+            var windows = DeploymentTools.GetNuGetPackagesSnippet(index, "Windows", "Console", "VideoCapture", engine: engine);
+            Assert.Contains("net10.0-windows", windows);
+            new System.Xml.XmlDocument().LoadXml("<Project>" + windows + "</Project>");
+        }
+
+        var linux = DeploymentTools.GetNuGetPackagesSnippet(index, "Linux", "Console", "VideoCapture");
+        Assert.DoesNotContain("-windows", linux);
+    }
+
+    [Fact]
+    public void GetNuGetPackagesSnippet_ClassicEngineUsesTheDotNetRedists()
+    {
+        // #6: VideoCaptureCore needs Redist.VideoCapture (+ Redist.MP4 for MP4 output), not
+        // the CrossPlatform.* packages of the X engines; the app otherwise fails at runtime.
+        var index = CreateTestIndex();
+        var capture = DeploymentTools.GetNuGetPackagesSnippet(index, "Windows", "WinForms", "VideoCapture", engine: "classic");
+        Assert.Contains("<PackageReference Include=\"VisioForge.DotNet.VideoCapture\" Version=\"2026.1.0\" />", capture);
+        Assert.Contains("<PackageReference Include=\"VisioForge.DotNet.Core.Redist.VideoCapture.x64\" Version=\"2026.1.0\" />", capture);
+        Assert.Contains("<PackageReference Include=\"VisioForge.DotNet.Core.Redist.MP4.x64\" Version=\"2026.1.0\" />", capture);
+        Assert.DoesNotContain("VisioForge.CrossPlatform", capture);
+
+        var player = DeploymentTools.GetNuGetPackagesSnippet(index, "Windows", "WPF", "MediaPlayer", includeOptional: true, engine: "Classic");
+        Assert.Contains("Include=\"VisioForge.DotNet.Core.Redist.MediaPlayer.x64\"", player);
+        Assert.Contains("<PackageReference Include=\"VisioForge.DotNet.Core.Redist.FFMPEG.x64\"", player);
+        Assert.Contains("<!-- <PackageReference Include=\"VisioForge.DotNet.Core.Redist.VLC.x64\"", player);
+        Assert.DoesNotContain("<!-- <PackageReference Include=\"VisioForge.DotNet.Core.Redist.FFMPEG.x64\"", player);
+        new System.Xml.XmlDocument().LoadXml("<Project>" + player + "</Project>");
+
+        var edit = DeploymentTools.GetNuGetPackagesSnippet(index, "Windows", "WPF", "VideoEdit", engine: "Classic");
+        Assert.Contains("Redist.VideoEdit.x64", edit);
+        Assert.Contains("Redist.FFMPEG.x64", edit);
+        Assert.Contains("Redist.MP4.x64", edit);
+
+        // The default stays the X engine.
+        var x = DeploymentTools.GetNuGetPackagesSnippet(index, "Windows", "WinForms", "VideoCapture");
+        Assert.Contains("VisioForge.CrossPlatform.Core.Windows.x64", x);
+        Assert.DoesNotContain("Redist.VideoCapture", x);
+    }
+
+    [Fact]
+    public void GetNuGetPackagesSnippet_ClassicEngineGuards()
+    {
+        var index = CreateTestIndex();
+        foreach (var (platform, sdk) in new[] { ("Linux", "VideoCapture"), ("macOS", "MediaPlayer"), ("Windows", "MediaBlocks") })
+        {
+            var result = DeploymentTools.GetNuGetPackagesSnippet(index, platform, "Console", sdk, engine: "Classic");
+            Assert.Contains("use engine X", result);
+            Assert.DoesNotContain("PackageReference", result);
+        }
+
+        // The engines run without a view, so any Windows project type gets the redists; a
+        // multi-target one gets them only for its -windows target.
+        var blazor = DeploymentTools.GetNuGetPackagesSnippet(index, "Windows", "Blazor", "VideoCapture", engine: "Classic");
+        Assert.Contains("Redist.VideoCapture.x64", blazor);
+        Assert.Contains("without one", blazor);
+        Assert.Contains("never Blazor WebAssembly", blazor);
+        Assert.DoesNotContain("TargetFramework.Contains('-windows')", blazor);
+        var maui = DeploymentTools.GetNuGetPackagesSnippet(index, "Windows", "MAUI", "VideoCapture", includeOptional: true, engine: "Classic");
+        var doc = new System.Xml.XmlDocument();
+        doc.LoadXml("<Project>" + maui + "</Project>");
+        Assert.Contains("#if WINDOWS", maui);
+        var redist = doc.SelectSingleNode("//PackageReference[@Include='VisioForge.DotNet.Core.Redist.VideoCapture.x64']")!;
+        Assert.Equal("$(TargetFramework.Contains('-windows'))", redist.ParentNode!.Attributes!["Condition"]!.Value);
+        Assert.Null(doc.SelectSingleNode("//PackageReference[@Include='VisioForge.DotNet.VideoCapture']")!.ParentNode!.Attributes!["Condition"]);
+
+        var unknown = DeploymentTools.GetNuGetPackagesSnippet(index, "Windows", "WPF", "VideoCapture", engine: "DirectShow");
+        Assert.Contains("Unknown engine", unknown);
+        Assert.DoesNotContain("PackageReference", unknown);
+    }
+
+    [Fact]
+    public void GetClassInfo_ListsEventsBeforeMethods_AndPagesMethods()
+    {
+        // #9: events came last, past the client's cut on the big engine classes.
+        var index = CreateTestIndex();
+        var cls = index.GetClassByName("VideoCaptureCoreX")!;
+        for (var i = 0; i < 150; i++)
+            cls.Methods.Add(new MethodInfo { Name = $"M{i:D3}", ReturnType = "void", Summary = "Long summary. Second sentence." });
+
+        var page1 = ClassTools.GetClassInfo(index, "VideoCaptureCoreX");
+        Assert.True(page1.IndexOf("## Events", StringComparison.Ordinal) < page1.IndexOf("## Methods", StringComparison.Ordinal));
+        Assert.Contains("**OnError** — Raised when an error occurs", page1);
+        Assert.Contains("page 1 of 2", page1);
+        Assert.Contains("page=2", page1);
+        Assert.DoesNotContain("Long summary", page1);    // method lines are signatures only
+        Assert.Equal(100, page1.Split('\n').Count(l => l.StartsWith("- `", StringComparison.Ordinal) && l.Contains('(')) - cls.Constructors.Count);
+
+        var page2 = ClassTools.GetClassInfo(index, "VideoCaptureCoreX", page: 2);
+        Assert.Contains("page 2 of 2", page2);
+        Assert.Contains("M149", page2);
+        Assert.DoesNotContain("M000", page2);
+        Assert.DoesNotContain("page=3", page2);
+
+        Assert.Contains("out of range", ClassTools.GetClassInfo(index, "VideoCaptureCoreX", page: 3));
+
+        // get_media_block_info shares the format, so its "page=2" hint has to work there too.
+        var block = index.GetClassByName("RTSPSourceBlock")!;
+        for (var i = 0; i < 150; i++)
+            block.Methods.Add(new MethodInfo { Name = $"B{i:D3}", ReturnType = "void" });
+        var blockPage2 = MediaBlockTools.GetMediaBlockInfo(index, "RTSPSourceBlock", page: 2);
+        Assert.Contains("page 2 of 2", blockPage2);
+        Assert.Contains("B149", blockPage2);
+    }
 }

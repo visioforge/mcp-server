@@ -39,11 +39,11 @@ VisioForge SDK supports Android 5.0 (API 21) and later for mobile video applicat
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="VisioForge.DotNet.MediaBlocks" Version="2026.11.21" />
+  <PackageReference Include="VisioForge.DotNet.MediaBlocks" Version="2026.12.15" />
 </ItemGroup>
 
 <ItemGroup Condition="$(TargetFramework.Contains('-android'))">
-  <PackageReference Include="VisioForge.CrossPlatform.Core.Android" Version="2026.11.5" />
+  <PackageReference Include="VisioForge.CrossPlatform.Core.Android" Version="2026.12.14" />
   <ProjectReference Include="..\AndroidDependency\VisioForge.Core.Android.X10.csproj" />
 </ItemGroup>
 ```

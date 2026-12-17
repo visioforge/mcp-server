@@ -41,11 +41,11 @@ VisioForge SDK supports iOS 13.0 and later for iPhone and iPad video application
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="VisioForge.DotNet.MediaBlocks" Version="2026.11.21" />
+  <PackageReference Include="VisioForge.DotNet.MediaBlocks" Version="2026.12.15" />
 </ItemGroup>
 
 <ItemGroup Condition="$(TargetFramework.Contains('-ios'))">
-  <PackageReference Include="VisioForge.CrossPlatform.Core.iOS" Version="2026.11.5" />
+  <PackageReference Include="VisioForge.CrossPlatform.Core.iOS" Version="2026.12.14" />
 </ItemGroup>
 ```
 

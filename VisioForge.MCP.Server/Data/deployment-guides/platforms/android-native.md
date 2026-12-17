@@ -41,8 +41,8 @@ VisioForge SDK supports Android native development without MAUI, using Xamarin.A
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="VisioForge.DotNet.MediaBlocks" Version="2026.11.21" />
-  <PackageReference Include="VisioForge.CrossPlatform.Core.Android" Version="2026.11.5" />
+  <PackageReference Include="VisioForge.DotNet.MediaBlocks" Version="2026.12.15" />
+  <PackageReference Include="VisioForge.CrossPlatform.Core.Android" Version="2026.12.14" />
 </ItemGroup>
 
 <ItemGroup>

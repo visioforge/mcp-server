@@ -51,24 +51,29 @@ WPF on .NET 8+ provides modern, high-performance Windows desktop applications. V
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="VisioForge.DotNet.MediaBlocks" Version="2026.11.21" />
-    <PackageReference Include="VisioForge.CrossPlatform.Core.Windows.x64" Version="2026.11.16" />
-    <PackageReference Include="VisioForge.CrossPlatform.Libav.Windows.x64.UPX" Version="2026.11.16" />
+    <PackageReference Include="VisioForge.DotNet.MediaBlocks" Version="2026.12.15" />
+    <PackageReference Include="VisioForge.CrossPlatform.Core.Windows.x64" Version="2026.12.14" />
+    <PackageReference Include="VisioForge.CrossPlatform.Libav.Windows.x64.UPX" Version="2026.12.14" />
   </ItemGroup>
 
   <!-- Optional: OpenCV for computer vision features -->
   <ItemGroup Condition="'$(Configuration)' == 'Release'">
-    <PackageReference Include="VisioForge.CrossPlatform.OpenCV.Windows.x64" Version="2026.11.16" />
+    <PackageReference Include="VisioForge.CrossPlatform.OpenCV.Windows.x64" Version="2026.12.14" />
   </ItemGroup>
 </Project>
 ```
+
+> **Target a `-windows` framework on Windows.** Set `TargetFramework` to `net10.0-windows`
+> (or a versioned form such as `net10.0-windows10.0.19041.0`). With a bare `net10.0` the
+> Windows redist packages are not used, and `VisioForgeX.InitSDK()` fails with
+> `DllNotFoundException` for `libgstreamer-1.0.so.0`.
 
 ## XAML Integration
 
 ```xml
 <Window x:Class="MyApp.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:vf="clr-namespace:VisioForge.Core.UI.WPF;assembly=VisioForge.Core.UI.WPF"
+        xmlns:vf="clr-namespace:VisioForge.Core.UI.WPF;assembly=VisioForge.Core"
         Title="Video Player" Height="600" Width="800">
     <Grid>
         <vf:VideoView x:Name="VideoView" />
@@ -171,7 +176,7 @@ If migrating from WPF .NET Framework 4.x:
 
 1. Change `TargetFramework` from `net472` to `net10.0-windows`
 2. Remove `packages.config` and add PackageReference items
-3. Update NuGet package versions to 2026.11.6
+3. Update NuGet package versions to 2026.12.15
 4. No code changes required - VisioForge API is identical
 
 ## Troubleshooting

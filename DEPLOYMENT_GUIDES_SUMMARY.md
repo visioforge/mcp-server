@@ -149,6 +149,7 @@ All deployment guides have been updated with **detailed per-platform deployment 
 6. [ios-maui.md](VisioForge.MCP.Server/Data/deployment-guides/platforms/ios-maui.md) - MAUI iOS
 7. [ios-native.md](VisioForge.MCP.Server/Data/deployment-guides/platforms/ios-native.md) - Native iOS/Xamarin
 8. [maccatalyst-maui.md](VisioForge.MCP.Server/Data/deployment-guides/platforms/maccatalyst-maui.md) - Mac Catalyst
+9. [windows-classic.md](VisioForge.MCP.Server/Data/deployment-guides/platforms/windows-classic.md) - Classic Windows engines (VideoCaptureCore, MediaPlayerCore, VideoEditCore)
 
 ### Project Type Guides (8)
 1. [**uno-platform.md**](VisioForge.MCP.Server/Data/deployment-guides/project-types/uno-platform.md) - **✅ UPDATED** Uno cross-platform

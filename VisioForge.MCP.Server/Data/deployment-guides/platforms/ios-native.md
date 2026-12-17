@@ -42,8 +42,8 @@ VisioForge SDK supports iOS native development without MAUI, using Xamarin.iOS o
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="VisioForge.DotNet.MediaBlocks" Version="2026.11.21" />
-  <PackageReference Include="VisioForge.CrossPlatform.Core.iOS" Version="2026.11.5" />
+  <PackageReference Include="VisioForge.DotNet.MediaBlocks" Version="2026.12.15" />
+  <PackageReference Include="VisioForge.CrossPlatform.Core.iOS" Version="2026.12.14" />
 </ItemGroup>
 ```
 
